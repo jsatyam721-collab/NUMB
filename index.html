@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DAITO // PLANNER</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0b0b12;
+    --border: #1a1a2e;
+    --accent: #00ff88;
+    --accent2: #00cfff;
+    --warn: #ff6b35;
+    --muted: #2a2a45;
+    --text: #c8c8e8;
+    --dim: #555588;
+    --red: #ff3366;
+    --purple: #9d6fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.012) 2px, rgba(0,255,136,0.012) 4px); pointer-events: none; z-index: 1000; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  .header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 28px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .logo { font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 900; letter-spacing: 4px; color: var(--accent); text-shadow: 0 0 20px rgba(0,255,136,0.35); }
+  .logo span { color: var(--dim); }
+  .badge { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--accent2); border: 1px solid var(--accent2); padding: 3px 10px; letter-spacing: 2px; }
+  .subtitle { margin-top: 5px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+  .cursor { display: inline-block; width: 7px; height: 13px; background: var(--accent); animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 3px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .nav-tab { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2px; padding: 8px 16px; border: none; background: transparent; color: var(--dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .section-label { font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 3px; color: var(--dim); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .day-tabs { display: flex; gap: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+  .day-tab { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 5px 12px; border: 1px solid var(--muted); background: transparent; color: var(--dim); cursor: pointer; transition: all 0.18s; }
+  .day-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .day-tab.active { border-color: var(--accent); background: rgba(0,255,136,0.07); color: var(--accent); }
+
+  .timeline { display: flex; flex-direction: column; gap: 5px; }
+  .time-block { display: flex; align-items: stretch; min-height: 52px; }
+  .time-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--dim); width: 76px; flex-shrink: 0; padding-top: 16px; text-align: right; padding-right: 12px; }
+  .time-line { width: 1px; background: var(--border); position: relative; flex-shrink: 0; }
+  .time-line::before { content: ''; position: absolute; top: 16px; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .time-block.college .time-line::before { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+  .time-block.dsa .time-line::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .time-block.gym .time-line::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .time-block.sleep .time-line::before { background: var(--red); }
+
+  .block-card { margin-left: 12px; flex: 1; padding: 10px 14px; border-left: 2px solid var(--muted); background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .time-block.college .block-card { border-left-color: var(--accent2); background: rgba(0,207,255,0.04); }
+  .time-block.dsa .block-card { border-left-color: var(--accent); background: rgba(0,255,136,0.05); }
+  .time-block.gym .block-card { border-left-color: var(--warn); background: rgba(255,107,53,0.05); }
+  .time-block.sleep .block-card { border-left-color: var(--red); background: rgba(255,51,102,0.03); }
+
+  .block-info { flex: 1; }
+  .block-title { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text); }
+  .time-block.dsa .block-title { color: var(--accent); }
+  .time-block.gym .block-title { color: var(--warn); }
+  .time-block.college .block-title { color: var(--accent2); }
+  .block-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .block-tag { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; padding: 2px 8px; border: 1px solid; flex-shrink: 0; }
+  .time-block.college .block-tag { border-color: var(--accent2); color: var(--accent2); }
+  .time-block.dsa .block-tag { border-color: var(--accent); color: var(--accent); }
+  .time-block.gym .block-tag { border-color: var(--warn); color: var(--warn); }
+  .time-block.free .block-tag { border-color: var(--muted); color: var(--dim); }
+  .time-block.sleep .block-tag { border-color: var(--red); color: var(--red); }
+
+  /* TASKS */
+  .tasks-panel { display: flex; flex-direction: column; gap: 10px; }
+  .task-group { background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+  .task-group-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .task-group-title { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 2px; color: var(--text); }
+  .task-count { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--dim); }
+  .task-group-bar { height: 2px; background: var(--border); }
+  .task-group-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+  .task-list { padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; }
+
+  .task-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; cursor: pointer; transition: background 0.15s; border: 1px solid transparent; }
+  .task-item:hover { background: rgba(255,255,255,0.02); border-color: var(--muted); }
+  .task-item.checked { opacity: 0.45; }
+  .task-checkbox { width: 16px; height: 16px; border: 1px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .task-item.checked .task-checkbox { border-color: var(--accent); background: rgba(0,255,136,0.12); }
+  .task-checkbox-inner { width: 8px; height: 8px; background: var(--accent); display: none; }
+  .task-item.checked .task-checkbox-inner { display: block; }
+  .task-text { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--text); flex: 1; }
+  .task-item.checked .task-text { text-decoration: line-through; text-decoration-color: rgba(0,255,136,0.4); color: var(--dim); }
+  .task-cat { font-size: 10px; letter-spacing: 1px; padding: 1px 6px; border: 1px solid; font-family: 'Share Tech Mono', monospace; flex-shrink: 0; }
+  .cat-dsa { border-color: var(--accent); color: var(--accent); }
+  .cat-college { border-color: var(--accent2); color: var(--accent2); }
+  .cat-gym { border-color: var(--warn); color: var(--warn); }
+  .cat-project { border-color: var(--purple); color: var(--purple); }
+  .cat-routine { border-color: var(--muted); color: var(--dim); }
+
+  .reset-btn { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; padding: 4px 10px; border: 1px solid var(--red); background: transparent; color: var(--red); cursor: pointer; transition: all 0.2s; }
+  .reset-btn:hover { background: rgba(255,51,102,0.1); }
+
+  /* DSA */
+  .stats-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 12px 14px; flex: 1; min-width: 90px; }
+  .stat-val { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--dim); letter-spacing: 1px; margin-top: 2px; }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
+  .progress-bar { height: 3px; background: var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; box-shadow: 0 0 8px rgba(0,255,136,0.4); }
+
+  .topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width:560px){ .topics-grid { grid-template-columns: 1fr; } }
+
+  .topic-card { background: var(--surface); border: 1px solid var(--border); padding: 12px 14px; cursor: pointer; transition: all 0.18s; position: relative; overflow: hidden; }
+  .topic-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--muted); transition: background 0.2s; }
+  .topic-card.done::before { background: var(--accent); }
+  .topic-card.active-topic::before { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .topic-card:hover { border-color: var(--muted); transform: translateX(2px); }
+  .topic-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .topic-num { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--dim); }
+  .topic-status { font-family: 'Share Tech Mono', monospace; font-size: 10px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--dim); }
+  .topic-card.done .topic-status { border-color: var(--accent); color: var(--accent); }
+  .topic-card.active-topic .topic-status { border-color: var(--accent2); color: var(--accent2); }
+  .topic-name { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+  .topic-duration { font-size: 11px; color: var(--dim); }
+  .topic-subtopics { margin-top: 8px; display: none; flex-direction: column; gap: 4px; }
+  .topic-card.expanded .topic-subtopics { display: flex; }
+  .subtopic { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); cursor: pointer; padding: 3px 0; transition: color 0.15s; }
+  .subtopic:hover { color: var(--text); }
+  .subtopic.done-sub { color: var(--accent); text-decoration: line-through; text-decoration-color: rgba(0,255,136,0.4); }
+  .subtopic-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .subtopic.done-sub .subtopic-dot { background: var(--accent); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">DAITO<span> //</span> PLANNER</div>
+        <div class="subtitle">DSCE CS-D · SEM 2 · DSA GRIND <span class="cursor"></span></div>
+      </div>
+      <div class="badge">2025–26</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('schedule',this)">SCHEDULE</button>
+    <button class="nav-tab" onclick="showPage('tasks',this)">TASKS</button>
+    <button class="nav-tab" onclick="showPage('dsa',this)">DSA ROADMAP</button>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="page active" id="page-schedule">
+    <div class="section-label">DAILY TIMETABLE</div>
+    <div class="day-tabs" id="dayTabs">
+      <button class="day-tab" onclick="setDay(0)">MON</button>
+      <button class="day-tab" onclick="setDay(1)">TUE</button>
+      <button class="day-tab" onclick="setDay(2)">WED</button>
+      <button class="day-tab" onclick="setDay(3)">THU</button>
+      <button class="day-tab" onclick="setDay(4)">FRI</button>
+      <button class="day-tab" onclick="setDay(5)">SAT</button>
+      <button class="day-tab" onclick="setDay(6)">SUN</button>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="page" id="page-tasks">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="section-label" style="margin-bottom:0;flex:1;">TODAY'S TASKS</div>
+      <button class="reset-btn" onclick="resetTasks()">RESET DAY</button>
+    </div>
+    <div class="tasks-panel" id="tasksPanel"></div>
+  </div>
+
+  <!-- DSA -->
+  <div class="page" id="page-dsa">
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="topicsDone">0</div><div class="stat-label">TOPICS DONE</div></div>
+      <div class="stat-box"><div class="stat-val">12</div><div class="stat-label">TOTAL TOPICS</div></div>
+      <div class="stat-box"><div class="stat-val">1H</div><div class="stat-label">DAILY DSA</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>ROADMAP PROGRESS</span><span id="progressPct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="section-label">TOPIC-WISE ORDER</div>
+    <div class="topics-grid" id="topicsGrid"></div>
+    <div style="margin-top:16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim);line-height:1.9;border-left:2px solid var(--accent2);padding-left:14px;">
+      → Click topic to expand subtopics &amp; mark active<br>
+      → Double-click to mark topic as DONE<br>
+      → Tick subtopics as you complete them
+    </div>
+  </div>
+
+</div>
+
+<script>
+const schedules = {
+  0: [
+    { time:'6:00', label:'Wake up + Morning routine', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast + travel to college', type:'free', tag:'FREE' },
+    { time:'9:00', label:'PYTHON LAB', sub:'B17, 3rd Floor — EC-TCS Lab (2 hrs)', type:'college', tag:'LAB' },
+    { time:'11:00', label:'Free / break', type:'free', tag:'FREE' },
+    { time:'13:00', label:'Maths', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'14:00', label:'Chemistry', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'15:00', label:'AI & APP', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'16:00', label:'CM-SKILLS', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Dinner + rest', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  1: [
+    { time:'6:00', label:'Wake up + Morning routine', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast + travel', type:'free', tag:'FREE' },
+    { time:'9:00', label:'Python', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'10:00', label:'ESC - IEE', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'11:00', label:'IC & EE', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'12:00', label:'AI & APP', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'13:00', label:'Lunch + free', type:'free', tag:'BREAK' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Dinner + rest', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  2: [
+    { time:'6:00', label:'Wake up + Morning routine', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast + travel', type:'free', tag:'FREE' },
+    { time:'9:00', label:'Free — No class till 1 PM', sub:'Use for projects / DevOps / GSoC', type:'free', tag:'FREE' },
+    { time:'13:00', label:'Chemistry', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'14:00', label:'Maths', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'15:00', label:'ESC - IEE', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'16:00', label:'Free / Projects', sub:'NEO / RepoRadar / Celestia OD', type:'free', tag:'PROJECT' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Dinner + rest', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  3: [
+    { time:'6:00', label:'Wake up + Morning routine', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast + travel', type:'free', tag:'FREE' },
+    { time:'9:00', label:'Maths', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'10:00', label:'Chemistry', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'11:00', label:'Python', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'12:00', label:'ESC - IEE', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'13:00', label:'Lunch + free', type:'free', tag:'BREAK' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Dinner + rest', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  4: [
+    { time:'6:00', label:'Wake up + Morning routine', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast + travel', type:'free', tag:'FREE' },
+    { time:'9:00', label:'Maths', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'10:00', label:'Python', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'11:00', label:'AI & APP', sub:'B13, Room 308', type:'college', tag:'CLASS' },
+    { time:'12:00', label:'Lunch break', type:'free', tag:'BREAK' },
+    { time:'13:00', label:'CHEMISTRY LAB', sub:'B9, Ground Floor (2 hrs)', type:'college', tag:'LAB' },
+    { time:'15:00', label:'MATHS LAB', sub:'B17, 3rd Floor, Lab-C (2 hrs)', type:'college', tag:'LAB' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Dinner + rest', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  5: [
+    { time:'6:30', label:'Wake up', type:'free', tag:'ROUTINE' },
+    { time:'7:00', label:'DSA Study', sub:'1 hour focused session', type:'dsa', tag:'DSA' },
+    { time:'8:00', label:'Breakfast', type:'free', tag:'FREE' },
+    { time:'9:00', label:'INTERDISCIPLINARY PROJECT', sub:'IDPL — Project-Based Learning', type:'college', tag:'CLASS' },
+    { time:'11:00', label:'DevOps / GSoC prep', sub:'CNCF ecosystem — K8s, Helm, Prometheus', type:'free', tag:'GSOC' },
+    { time:'13:00', label:'Lunch + rest', type:'free', tag:'BREAK' },
+    { time:'14:00', label:'Projects', sub:'NEO / RepoRadar / Celestia OD', type:'free', tag:'PROJECT' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Free', type:'free', tag:'FREE' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+  6: [
+    { time:'7:00', label:'Slow morning', type:'free', tag:'ROUTINE' },
+    { time:'8:00', label:'DSA Weekly Revision', sub:'Review weak topics + unsolved problems', type:'dsa', tag:'DSA-REV' },
+    { time:'10:00', label:'DevOps / Open Source / GSoC', sub:'CNCF contributions, LFX prep', type:'free', tag:'GSOC' },
+    { time:'13:00', label:'Lunch + rest', type:'free', tag:'BREAK' },
+    { time:'14:00', label:'Free / Celestia OD tweaks', type:'free', tag:'FREE' },
+    { time:'17:00', label:'GYM', sub:'1 hour session', type:'gym', tag:'GYM' },
+    { time:'18:00', label:'Weekly planning', sub:'Set goals for next 7 days', type:'free', tag:'PLAN' },
+    { time:'22:00', label:'Sleep', type:'sleep', tag:'ZZZ' },
+  ],
+};
+
+const taskGroups = [
+  { id:'morning', title:'MORNING ROUTINE', tasks:[
+    { id:'m1', text:'Wake up by 6:00 AM', cat:'routine' },
+    { id:'m2', text:'DSA — 1 hour session done', cat:'dsa' },
+    { id:'m3', text:'Breakfast + travel ready', cat:'routine' },
+  ]},
+  { id:'college', title:'COLLEGE', tasks:[
+    { id:'c1', text:'Attend all classes / labs', cat:'college' },
+    { id:'c2', text:'Note doubts & key points', cat:'college' },
+    { id:'c3', text:'Assignments / lab work submitted', cat:'college' },
+  ]},
+  { id:'dsa', title:'DSA GRIND', tasks:[
+    { id:'d1', text:'Read today\'s topic theory', cat:'dsa' },
+    { id:'d2', text:'Solve 2 easy problems', cat:'dsa' },
+    { id:'d3', text:'Solve 1 medium problem', cat:'dsa' },
+    { id:'d4', text:'Reviewed yesterday\'s solution', cat:'dsa' },
+  ]},
+  { id:'gym', title:'GYM', tasks:[
+    { id:'g1', text:'Hit the gym (5:00–6:00 PM)', cat:'gym' },
+    { id:'g2', text:'Post-workout meal / protein', cat:'gym' },
+  ]},
+  { id:'project', title:'PROJECTS / GSOC', tasks:[
+    { id:'p1', text:'1 commit / PR on active project', cat:'project' },
+    { id:'p2', text:'Read 1 CNCF issue or doc', cat:'project' },
+  ]},
+  { id:'night', title:'NIGHT WRAP', tasks:[
+    { id:'n1', text:'Plan tomorrow\'s schedule', cat:'routine' },
+    { id:'n2', text:'Sleep by 10:30 PM', cat:'routine' },
+  ]},
+];
+
+const topics = [
+  { name:'Arrays', duration:'~5 days', subs:['Basics & traversal','Two pointers','Sliding window','Prefix sum','Kadane\'s algo','Binary search on arrays'] },
+  { name:'Strings', duration:'~4 days', subs:['Manipulation basics','Anagram / palindrome','Pattern matching','Sliding window on strings'] },
+  { name:'Hashing', duration:'~3 days', subs:['HashMap basics','Frequency counting','Two-sum variants','Subarray with sum K'] },
+  { name:'Sorting', duration:'~3 days', subs:['Bubble/Selection/Insertion','Merge sort','Quick sort','Counting sort'] },
+  { name:'Recursion & Backtracking', duration:'~6 days', subs:['Recursion basics','Subsets','Permutations','N-Queens','Sudoku solver'] },
+  { name:'Linked Lists', duration:'~5 days', subs:['Singly LL ops','Doubly LL','Reverse LL','Cycle detection','Merge two sorted LL'] },
+  { name:'Stacks & Queues', duration:'~4 days', subs:['Stack using array','Queue using LL','Monotonic stack','LRU Cache'] },
+  { name:'Binary Trees', duration:'~6 days', subs:['Tree traversals (in/pre/post)','Height & diameter','LCA','Path sum','Level order BFS'] },
+  { name:'BST', duration:'~4 days', subs:['Search / Insert / Delete','Validate BST','Inorder successor','Kth smallest'] },
+  { name:'Heaps / Priority Queue', duration:'~4 days', subs:['Min & Max heap','K largest elements','Merge K sorted lists','Median stream'] },
+  { name:'Graphs', duration:'~8 days', subs:['BFS / DFS','Cycle detection','Topological sort','Dijkstra','Union-Find / DSU'] },
+  { name:'Dynamic Programming', duration:'~10 days', subs:['Memoization basics','0/1 Knapsack','LCS / LIS','DP on grids','DP on trees'] },
+];
+
+let taskStates = JSON.parse(localStorage.getItem('ts2') || '{}');
+let topicStates = JSON.parse(localStorage.getItem('tp2') || '{}');
+let subStates = JSON.parse(localStorage.getItem('sb2') || '{}');
+
+function save() {
+  localStorage.setItem('ts2', JSON.stringify(taskStates));
+  localStorage.setItem('tp2', JSON.stringify(topicStates));
+  localStorage.setItem('sb2', JSON.stringify(subStates));
+}
+
+function renderTimeline(idx) {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  schedules[idx].forEach(b => {
+    const d = document.createElement('div');
+    d.className = `time-block ${b.type}`;
+    d.innerHTML = `<div class="time-label">${b.time}</div><div class="time-line"></div><div class="block-card"><div class="block-info"><div class="block-title">${b.label}</div>${b.sub?`<div class="block-sub">${b.sub}</div>`:''}</div><div class="block-tag">${b.tag}</div></div>`;
+    tl.appendChild(d);
+  });
+}
+
+function setDay(idx) {
+  document.querySelectorAll('.day-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  renderTimeline(idx);
+}
+
+function renderTasks() {
+  const panel = document.getElementById('tasksPanel');
+  panel.innerHTML = '';
+  taskGroups.forEach(group => {
+    const done = group.tasks.filter(t => taskStates[t.id]).length;
+    const pct = Math.round((done/group.tasks.length)*100);
+    const div = document.createElement('div');
+    div.className = 'task-group';
+    div.innerHTML = `
+      <div class="task-group-header">
+        <div class="task-group-title">${group.title}</div>
+        <span class="task-count">${done}/${group.tasks.length}</span>
+      </div>
+      <div class="task-group-bar"><div class="task-group-fill" style="width:${pct}%"></div></div>
+      <div class="task-list">${group.tasks.map(t=>`
+        <div class="task-item ${taskStates[t.id]?'checked':''}" onclick="toggleTask('${t.id}')">
+          <div class="task-checkbox"><div class="task-checkbox-inner"></div></div>
+          <div class="task-text">${t.text}</div>
+          <div class="task-cat cat-${t.cat}">${t.cat.toUpperCase()}</div>
+        </div>`).join('')}
+      </div>`;
+    panel.appendChild(div);
+  });
+}
+
+function toggleTask(id) {
+  taskStates[id] = !taskStates[id];
+  save(); renderTasks();
+}
+
+function resetTasks() {
+  if(confirm('Reset all tasks?')) { taskStates = {}; save(); renderTasks(); }
+}
+
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = '';
+  let done = 0;
+  topics.forEach((t, i) => {
+    const state = topicStates[i] || 'pending';
+    if(state==='done') done++;
+    const card = document.createElement('div');
+    card.className = `topic-card ${state==='done'?'done':''} ${state==='active'?'active-topic':''}`;
+    card.dataset.idx = i;
+    card.innerHTML = `
+      <div class="topic-header"><span class="topic-num">${String(i+1).padStart(2,'0')}</span><span class="topic-status">${state.toUpperCase()}</span></div>
+      <div class="topic-name">${t.name}</div>
+      <div class="topic-duration">${t.duration}</div>
+      <div class="topic-subtopics">${t.subs.map((s,si)=>`
+        <div class="subtopic ${subStates[i+'-'+si]?'done-sub':''}" onclick="toggleSub(${i},${si},event)">
+          <div class="subtopic-dot"></div>${s}
+        </div>`).join('')}
+      </div>`;
+    card.addEventListener('click', e => {
+      if(e.target.classList.contains('subtopic')||e.target.classList.contains('subtopic-dot')) return;
+      card.classList.toggle('expanded');
+      if(state==='pending'){ topicStates[i]='active'; save(); renderTopics(); }
+    });
+    card.addEventListener('dblclick', () => {
+      topicStates[i] = topicStates[i]==='done'?'pending':'done';
+      save(); renderTopics();
+    });
+    grid.appendChild(card);
+  });
+  const pct = Math.round((done/topics.length)*100);
+  document.getElementById('topicsDone').textContent = done;
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('progressFill').style.width = pct+'%';
+}
+
+function toggleSub(ti, si, e) {
+  e.stopPropagation();
+  const key = ti+'-'+si;
+  subStates[key] = !subStates[key];
+  save(); renderTopics();
+  setTimeout(()=>{ const c=document.querySelector('[data-idx="'+ti+'"]'); if(c) c.classList.add('expanded'); },10);
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// init
+const todayMap = [6,0,1,2,3,4,5];
+const todayIdx = todayMap[new Date().getDay()];
+setDay(todayIdx);
+renderTasks();
+renderTopics();
+</script>
+</body>
+</html>
